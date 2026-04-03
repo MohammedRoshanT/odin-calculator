@@ -24,16 +24,26 @@ body {
 .display {
   background: #0f3460;
   color: #e0e0e0;
-  font-size: 40px;
-  text-align: right;
-  padding: 16px 20px;
+  padding: 12px 20px 16px;
   border-radius: 10px;
   margin-bottom: 16px;
-  min-height: 80px;
+  min-height: 90px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   justify-content: flex-end;
   word-break: break-all;
+}
+
+.display-operator {
+  font-size: 16px;
+  color: #a0a0c0;
+  min-height: 24px;
+}
+
+.display-number {
+  font-size: 40px;
+  line-height: 1.1;
 }
 
 .buttons {
@@ -70,6 +80,11 @@ button:active {
   background: #ff6b81;
 }
 
+.btn-operator.active-op {
+  background: #ff6b81;
+  outline: 2px solid white;
+}
+
 .btn-equals {
   background: #e94560;
   color: white;
@@ -83,11 +98,24 @@ button:active {
 .btn-clear {
   background: #533483;
   color: white;
-  grid-column: span 2;
 }
 
 .btn-clear:hover {
   background: #7b52ab;
+}
+
+.btn-backspace {
+  background: #533483;
+  color: white;
+}
+
+.btn-backspace:hover {
+  background: #7b52ab;
+}
+
+.btn-dot {
+  background: #1a1a2e;
+  color: #e0e0e0;
 }
 
 .btn-zero {

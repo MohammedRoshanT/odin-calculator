@@ -3,7 +3,7 @@ function add(a, b) { return a + b; }
 function subtract(a, b) { return a - b; }
 function multiply(a, b) { return a * b; }
 function divide(a, b) {
-  if (b === 0) return 'Math Error!';
+  if (b === 0) return 'nice try 😄';
   return a / b;
 }
 
@@ -18,6 +18,10 @@ function roundResult(num) {
   return parseFloat(num.toPrecision(10));
 }
 
+function opSymbol(op) {
+  return { '+': '+', '-': '−', '*': '×', '/': '÷' }[op] || '';
+}
+
 // ─── State ────────────────────────────────────────────────────
 let firstNum = null;
 let operator = null;
@@ -25,11 +29,27 @@ let displayValue = '0';
 let waitingForSecond = false;
 let justCalculated = false;
 
-// ─── Display ──────────────────────────────────────────────────
-const display = document.querySelector('.display');
+// ─── Display elements ─────────────────────────────────────────
+const displayNumber = document.querySelector('.display-number');
+const displayOperator = document.querySelector('.display-operator');
 
 function updateDisplay() {
-  display.textContent = displayValue;
+  displayNumber.textContent = displayValue;
+
+  if (firstNum !== null && operator !== null) {
+    displayOperator.textContent = roundResult(firstNum) + ' ' + opSymbol(operator);
+  } else {
+    displayOperator.textContent = '';
+  }
+
+  // highlight the active operator button
+  document.querySelectorAll('.btn-operator').forEach((btn) => {
+    btn.classList.remove('active-op');
+  });
+  if (operator && waitingForSecond) {
+    const activeBtn = document.querySelector(`.btn-operator[data-op="${operator}"]`);
+    if (activeBtn) activeBtn.classList.add('active-op');
+  }
 }
 
 // ─── Button handlers ──────────────────────────────────────────
@@ -69,13 +89,24 @@ function pressDot() {
 function pressOperator(op) {
   const current = parseFloat(displayValue);
 
-  // consecutive operator press — just swap the operator
-  if (firstNum !== null && operator !== null && waitingForSecond) {
+  // after = use the result as firstNum for a new chain
+  if (justCalculated) {
+    firstNum = current;
     operator = op;
+    waitingForSecond = true;
+    justCalculated = false;
+    updateDisplay();
     return;
   }
 
-  // already have a pending operation — evaluate it first
+  // consecutive operator press — swap operator, no evaluation
+  if (firstNum !== null && operator !== null && waitingForSecond) {
+    operator = op;
+    updateDisplay();
+    return;
+  }
+
+  // pending operation exists — evaluate it first (chaining)
   if (firstNum !== null && operator !== null) {
     const result = operate(operator, firstNum, current);
     if (typeof result === 'string') {
@@ -97,11 +128,14 @@ function pressOperator(op) {
 
   operator = op;
   waitingForSecond = true;
-  justCalculated = false;
+  updateDisplay();
 }
 
 function pressEquals() {
+  // nothing to evaluate
   if (firstNum === null || operator === null) return;
+  // operator pressed but no second number typed yet
+  if (waitingForSecond) return;
 
   const secondNum = parseFloat(displayValue);
   const result = operate(operator, firstNum, secondNum);
@@ -149,6 +183,8 @@ document.querySelector('.btn-dot').addEventListener('click', pressDot);
 document.querySelector('.btn-backspace').addEventListener('click', pressBackspace);
 
 // ─── Keyboard support ─────────────────────────────────────────
+window.addEventListener('load', () => document.body.focus());
+
 document.addEventListener('keydown', (e) => {
   if (e.key >= '0' && e.key <= '9') pressDigit(e.key);
   else if (e.key === '.') pressDot();
